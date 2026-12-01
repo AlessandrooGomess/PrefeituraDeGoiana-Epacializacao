@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useRef, useState } from "react";
 import {
   AlertCircle,
+  ArrowLeft,
   Building2,
+  Eye,
   Loader2,
   Save,
   Send,
@@ -85,9 +87,16 @@ type ObraFormProps = {
   secretaria: { id: string; nome: string; sigla: string; eixo: { id: string; nome: string } | null };
   engenheiros: Array<{ id: string; nome: string }>;
   tiposObra: Array<{ id: string; nome: string }>;
+  readOnly?: boolean;
 };
 
-export default function ObraForm({ user, secretaria, engenheiros, tiposObra }: ObraFormProps) {
+export default function ObraForm({
+  user,
+  secretaria,
+  engenheiros,
+  tiposObra,
+  readOnly = false,
+}: ObraFormProps) {
   const router = useRouter();
   const isSubmittingRef = useRef(false);
   const [form, setForm] = useState(initialForm);
@@ -201,7 +210,7 @@ export default function ObraForm({ user, secretaria, engenheiros, tiposObra }: O
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (isSubmittingRef.current || status === "sending") {
+    if (readOnly || isSubmittingRef.current || status === "sending") {
       return;
     }
 
@@ -298,44 +307,67 @@ export default function ObraForm({ user, secretaria, engenheiros, tiposObra }: O
       <div className={styles.body}>
         <aside className={styles.sidebar}>
           <div className={styles.profile}><div className={styles.profileIcon}><Building2 size={21} /></div><div><strong>{secretaria.sigla}</strong><small>{secretaria.nome}</small></div></div>
-          <div className={styles.navList}><Link className={styles.navItem} href="/area-do-servidor">Visão geral</Link><span className={`${styles.navItem} ${styles.navItemActive}`}>Cadastrar obra</span></div>
+          <div className={styles.navList}><Link className={styles.navItem} href="/area-do-servidor">Visão geral</Link><span className={`${styles.navItem} ${styles.navItemActive}`}>{readOnly ? "Formulário de cadastro" : "Cadastrar obra"}</span></div>
           <SidebarSettingsFooter user={user} />
         </aside>
         <main className={styles.main}>
+          {readOnly && (
+            <div
+              role="status"
+              className="mb-5 flex items-center gap-2.5 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-xs sm:text-sm font-medium text-blue-900"
+            >
+              <Eye size={17} className="shrink-0 text-blue-700" aria-hidden="true" />
+              <span>
+                <strong>Modo Somente Visualização:</strong> os campos e botões de publicação estão desabilitados neste perfil de demonstração.
+              </span>
+            </div>
+          )}
           <div className={styles.pageHeading}>
             <div>
-              <div className={styles.breadcrumb}>Obras e Projetos <span>/</span> Novo cadastro</div>
-              <h1 className={styles.pageTitle}>Cadastrar Nova Obra Pública <em>NOVO REGISTRO</em></h1>
-              <p>Preencha os dados técnicos, orçamentários e contratuais para registrar o projeto na base municipal de infraestrutura.</p>
+              <div className={styles.breadcrumb}>Obras e Projetos <span>/</span> {readOnly ? "Formulário de cadastro" : "Novo cadastro"}</div>
+              <h1 className={styles.pageTitle}>Cadastrar Nova Obra Pública <em>{readOnly ? "SOMENTE VISUALIZAÇÃO" : "NOVO REGISTRO"}</em></h1>
+              <p>
+                {readOnly
+                  ? "Visualização demonstrativa da estrutura do formulário de cadastro de obras públicas."
+                  : "Preencha os dados técnicos, orçamentários e contratuais para registrar o projeto na base municipal de infraestrutura."}
+              </p>
             </div>
             <div className={styles.headingActions}>
-              <button
-                className={styles.secondaryButton}
-                type="button"
-                disabled={status === "sending"}
-                onClick={() => {
-                  setStatus("saved");
-                  setMessage("Rascunho salvo localmente.");
-                }}
-              >
-                <Save size={16} /> Salvar como Rascunho
-              </button>
-              <button
-                className={styles.primaryButton}
-                type="submit"
-                form="obra-form"
-                disabled={status === "sending"}
-              >
-                {status === "sending" ? (
-                  <>
-                    <Loader2 size={16} className={styles.spinner} /> Publicando...
-                  </>
-                ) : (
-                  <>
-                    <Send size={16} /> Publicar
-                  </>
-                )}
-              </button>
+              {readOnly ? (
+                <Link className={styles.secondaryButton} href="/area-do-servidor">
+                  <ArrowLeft size={16} /> Voltar à visão geral
+                </Link>
+              ) : (
+                <>
+                  <button
+                    className={styles.secondaryButton}
+                    type="button"
+                    disabled={status === "sending"}
+                    onClick={() => {
+                      setStatus("saved");
+                      setMessage("Rascunho salvo localmente.");
+                    }}
+                  >
+                    <Save size={16} /> Salvar como Rascunho
+                  </button>
+                  <button
+                    className={styles.primaryButton}
+                    type="submit"
+                    form="obra-form"
+                    disabled={status === "sending"}
+                  >
+                    {status === "sending" ? (
+                      <>
+                        <Loader2 size={16} className={styles.spinner} /> Publicando...
+                      </>
+                    ) : (
+                      <>
+                        <Send size={16} /> Publicar
+                      </>
+                    )}
+                  </button>
+                </>
+              )}
             </div>
           </div>
 
@@ -346,6 +378,11 @@ export default function ObraForm({ user, secretaria, engenheiros, tiposObra }: O
                 <span>{message}</span>
               </div>
             )}
+
+            <fieldset
+              disabled={readOnly}
+              className={`m-0 border-0 p-0 contents ${readOnly ? "pointer-events-none opacity-80" : ""}`}
+            >
 
             <section className={styles.card}>
               <div className={styles.cardHeading}>
@@ -560,45 +597,48 @@ export default function ObraForm({ user, secretaria, engenheiros, tiposObra }: O
                   <strong>Adicionar documentos</strong>
                   <small>PDF, JPG ou PNG até 10 MB</small>
                 </span>
-                <input type="file" multiple />
+                <input type="file" multiple disabled={readOnly} />
               </label>
             </section>
+            </fieldset>
 
-            <div className={styles.formFooter}>
-              <span className={`${styles.feedback} ${status === "error" ? styles.feedbackError : ""}`}>
-                {status === "sending" ? "Publicando obra..." : message}
-              </span>
-              <div>
-                <button
-                  className={styles.cancelButton}
-                  type="button"
-                  disabled={status === "sending"}
-                  onClick={() => {
-                    setForm(initialForm);
-                    setFieldErrors({});
-                    setStatus("idle");
-                    setMessage("");
-                  }}
-                >
-                  Cancelar
-                </button>
-                <button
-                  className={styles.primaryButton}
-                  type="submit"
-                  disabled={status === "sending"}
-                >
-                  {status === "sending" ? (
-                    <>
-                      <Loader2 size={16} className={styles.spinner} /> Publicando...
-                    </>
-                  ) : (
-                    <>
-                      <Send size={16} /> Publicar obra
-                    </>
-                  )}
-                </button>
+            {!readOnly && (
+              <div className={styles.formFooter}>
+                <span className={`${styles.feedback} ${status === "error" ? styles.feedbackError : ""}`}>
+                  {status === "sending" ? "Publicando obra..." : message}
+                </span>
+                <div>
+                  <button
+                    className={styles.cancelButton}
+                    type="button"
+                    disabled={status === "sending"}
+                    onClick={() => {
+                      setForm(initialForm);
+                      setFieldErrors({});
+                      setStatus("idle");
+                      setMessage("");
+                    }}
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    className={styles.primaryButton}
+                    type="submit"
+                    disabled={status === "sending"}
+                  >
+                    {status === "sending" ? (
+                      <>
+                        <Loader2 size={16} className={styles.spinner} /> Publicando...
+                      </>
+                    ) : (
+                      <>
+                        <Send size={16} /> Publicar obra
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
-            </div>
+            )}
           </form>
         </main>
       </div>

@@ -1,6 +1,7 @@
 import { Role } from "@prisma/client";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { isReadOnlyViewerEmail } from "@/lib/auth/viewer";
 import { prisma } from "@/lib/prisma";
 import { filtroObrasAreaEngenheiro } from "@/lib/obras/filtro-area-engenheiro";
 import { RegistroCampoForm } from "@/components/registro-campo/RegistroCampoForm";
@@ -41,6 +42,7 @@ export default async function RegistroCampoPage({ searchParams }: RegistroCampoP
   const { obra: obraParam } = await searchParams;
   const obraInicialId = obras.find((obra) => obra.id === obraParam)?.id;
 
+  const isViewer = isReadOnlyViewerEmail(session.user.email);
   const currentUser = {
     name: session.user.name ?? session.user.email ?? "Engenheiro",
     email: session.user.email,
@@ -59,12 +61,18 @@ export default async function RegistroCampoPage({ searchParams }: RegistroCampoP
           Registro de Campo
         </h2>
         <p className="text-xs md:text-sm text-slate-500">
-          Preencha os dados da vistoria diária.
+          {isViewer
+            ? "Visualização demonstrativa do diário de vistoria e avanço por subetapas."
+            : "Preencha os dados da vistoria diária."}
         </p>
       </div>
 
       {/* Orquestrador de Cards e Estados */}
-      <RegistroCampoForm obras={obras} obraInicialId={obraInicialId} />
+      <RegistroCampoForm
+        obras={obras}
+        obraInicialId={obraInicialId}
+        somenteVisualizacao={isViewer}
+      />
     </EngenheiroShell>
   );
 }

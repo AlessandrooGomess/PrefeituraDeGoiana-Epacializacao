@@ -2,6 +2,7 @@ import { Role } from "@prisma/client";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { getHomeByRole } from "@/lib/auth/role-routes";
+import { isReadOnlyViewerEmail } from "@/lib/auth/viewer";
 import { prisma } from "@/lib/prisma";
 import ObraDetalheClient from "@/app/area-do-servidor/obras/[id]/ObraDetalheClient";
 
@@ -142,9 +143,11 @@ export default async function ObraDetalhePage({
     }),
   ]);
 
+  const isViewer = isReadOnlyViewerEmail(session.user.email);
   const canEdit =
-    session.user.role === Role.SUPER_ADMIN ||
-    session.user.role === Role.ADM_SECRETARIA;
+    !isViewer &&
+    (session.user.role === Role.SUPER_ADMIN ||
+      session.user.role === Role.ADM_SECRETARIA);
 
   return (
     <ObraDetalheClient
@@ -152,6 +155,7 @@ export default async function ObraDetalhePage({
         name: session.user.name ?? session.user.email ?? "Usuário",
         role: session.user.role,
       }}
+      readOnly={isViewer}
       initialEditMode={canEdit && query.modo === "editar"}
       tiposObra={tiposObra}
       engenheiros={engenheiros}

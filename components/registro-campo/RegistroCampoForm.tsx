@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { CheckCircle2, AlertCircle } from "lucide-react";
+import { CheckCircle2, AlertCircle, Eye } from "lucide-react";
 import { ObraInfoCard, ObraItemResumo } from "./ObraInfoCard";
 import { EvolucaoFisicaCard, EtapaReal } from "./EvolucaoFisicaCard";
 import { RegistroFotograficoCard, FotoItem } from "./RegistroFotograficoCard";
@@ -49,11 +49,13 @@ function aplicarSubEtapa(
 interface RegistroCampoFormProps {
   obras: ObraItemResumo[];
   obraInicialId?: string;
+  somenteVisualizacao?: boolean;
 }
 
 export function RegistroCampoForm({
   obras,
   obraInicialId,
+  somenteVisualizacao = false,
 }: RegistroCampoFormProps) {
   const [selectedObraId, setSelectedObraId] = useState<string>(
     obraInicialId ?? obras[0]?.id ?? "",
@@ -117,6 +119,8 @@ export function RegistroCampoForm({
     subEtapaId: string,
     concluida: boolean,
   ) => {
+    if (somenteVisualizacao) return;
+
     // 1. Atualiza a tela imediatamente
     setEtapas((prev) => aplicarSubEtapa(prev, etapaId, subEtapaId, concluida));
     setMensagemErro(null);
@@ -152,6 +156,8 @@ export function RegistroCampoForm({
   };
 
   const submitRegistro = async (status: "RASCUNHO" | "ENVIADO") => {
+    if (somenteVisualizacao) return;
+
     setMensagemSucesso(null);
     setMensagemErro(null);
     setFotoErro(null);
@@ -249,6 +255,18 @@ export function RegistroCampoForm({
 
   return (
     <div className="space-y-3.5 md:space-y-5">
+      {somenteVisualizacao && (
+        <div
+          role="status"
+          className="flex items-center gap-2.5 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-xs md:text-sm font-medium text-blue-900"
+        >
+          <Eye className="h-4.5 w-4.5 shrink-0 text-blue-700" aria-hidden="true" />
+          <span>
+            <strong>Modo Somente Visualização:</strong> você pode alternar entre as obras acima e inspecionar o progresso das etapas, mas o envio de medições, fotos e intercorrências está desabilitado neste perfil.
+          </span>
+        </div>
+      )}
+
       {mensagemSucesso && (
         <div className="flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs font-semibold text-emerald-800 shadow-xs">
           <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
@@ -275,13 +293,22 @@ export function RegistroCampoForm({
         <EvolucaoFisicaCard
           etapas={etapas}
           progressoGeral={progressoGeral}
-          somenteLeitura={isBloqueada}
-          mensagemBloqueio="A evolução física desta obra ainda não pode ser editada pois ela não está em andamento."
+          somenteLeitura={isBloqueada || somenteVisualizacao}
+          mensagemBloqueio={
+            somenteVisualizacao
+              ? "Os checkboxes das subetapas estão bloqueados no modo somente visualização."
+              : "A evolução física desta obra ainda não pode ser editada pois ela não está em andamento."
+          }
           onToggleSubEtapa={handleToggleSubEtapa}
         />
       )}
 
-      <div className="grid gap-3.5 md:grid-cols-2 md:gap-5">
+      <fieldset
+        disabled={somenteVisualizacao}
+        className={`m-0 border-0 p-0 grid gap-3.5 md:grid-cols-2 md:gap-5 ${
+          somenteVisualizacao ? "pointer-events-none opacity-75" : ""
+        }`}
+      >
         <RegistroFotograficoCard
           fotos={fotos}
           onChangeFotos={(novas) => {
@@ -301,14 +328,16 @@ export function RegistroCampoForm({
           }}
           erro={observacoesErro}
         />
-      </div>
+      </fieldset>
 
-      <RegistroCampoActions
-        onSalvarRascunho={() => submitRegistro("RASCUNHO")}
-        onEnviarMedicao={() => submitRegistro("ENVIADO")}
-        loading={isSubmitting}
-        submittingType={submittingType}
-      />
+      {!somenteVisualizacao && (
+        <RegistroCampoActions
+          onSalvarRascunho={() => submitRegistro("RASCUNHO")}
+          onEnviarMedicao={() => submitRegistro("ENVIADO")}
+          loading={isSubmitting}
+          submittingType={submittingType}
+        />
+      )}
     </div>
   );
 }

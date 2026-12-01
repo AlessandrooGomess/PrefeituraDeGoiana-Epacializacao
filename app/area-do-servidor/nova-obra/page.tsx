@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import ObraForm from "../ObraForm";
 import { getHomeByRole } from "@/lib/auth/role-routes";
+import { isReadOnlyViewerEmail } from "@/lib/auth/viewer";
 
 export default async function NovaObraPage() {
   const session = await auth();
@@ -33,12 +34,15 @@ export default async function NovaObraPage() {
     select: { id: true, nome: true },
   });
 
+  const isViewer = isReadOnlyViewerEmail(session.user.email);
+
   return (
-    <ObraForm 
-      user={{ name: session.user.name ?? session.user.email ?? "Usuário", role: session.user.role }} 
-      secretaria={secretaria} 
-      engenheiros={engenheiros} 
+    <ObraForm
+      user={{ name: session.user.name ?? session.user.email ?? "Usuário", role: session.user.role }}
+      secretaria={secretaria}
+      engenheiros={engenheiros}
       tiposObra={tiposObra}
+      readOnly={isViewer}
     />
   );
 }

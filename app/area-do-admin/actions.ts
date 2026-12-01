@@ -4,12 +4,19 @@ import { hash } from "bcryptjs";
 import { Role } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
+import {
+  isReadOnlyViewerEmail,
+  READ_ONLY_VIEWER_MESSAGE,
+} from "@/lib/auth/authorization";
 import { prisma } from "@/lib/prisma";
 
 async function requireSuperAdmin() {
   const session = await auth();
   if (!session?.user || session.user.role !== Role.SUPER_ADMIN) {
     throw new Error("Acesso negado: permissão exclusiva de Super Administrador.");
+  }
+  if (isReadOnlyViewerEmail(session.user.email)) {
+    throw new Error(READ_ONLY_VIEWER_MESSAGE);
   }
   return session.user;
 }

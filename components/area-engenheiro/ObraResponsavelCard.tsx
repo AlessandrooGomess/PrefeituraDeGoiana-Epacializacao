@@ -13,10 +13,14 @@ export interface ObraResponsavel {
 
 interface ObraResponsavelCardProps {
   obra: ObraResponsavel;
+  somenteVisualizacao?: boolean;
 }
 
 // Card da tela de Início: resume a obra e leva ao formulário já com ela selecionada
-export function ObraResponsavelCard({ obra }: ObraResponsavelCardProps) {
+export function ObraResponsavelCard({
+  obra,
+  somenteVisualizacao = false,
+}: ObraResponsavelCardProps) {
   const status = STATUS_PRESENTATION[obra.status];
   const progresso = getWorkProgress(obra.percentualExecutado);
 
@@ -61,7 +65,7 @@ export function ObraResponsavelCard({ obra }: ObraResponsavelCardProps) {
       </div>
 
       <span className="flex items-center justify-end gap-1 text-xs font-bold text-(--cor-header-footer)">
-        Fazer registro
+        {somenteVisualizacao ? "Visualizar vistoria" : "Fazer registro"}
         <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
       </span>
     </Link>
