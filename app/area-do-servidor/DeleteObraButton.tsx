@@ -18,12 +18,19 @@ export default function DeleteObraButton({ obraId, titulo }: { obraId: string; t
         method: "DELETE",
       });
 
-      if (!res.ok) throw new Error("Falha ao excluir");
-      
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error(data?.message || "Erro ao tentar excluir a obra.");
+      }
+
       alert("Obra excluída com sucesso.");
       router.refresh(); // Recarrega a página para a obra sumir da lista
-    } catch {
-      alert("Erro ao tentar excluir a obra. Verifique sua conexão.");
+    } catch (err) {
+      alert(
+        err instanceof Error && err.message
+          ? err.message
+          : "Erro ao tentar excluir a obra. Verifique sua conexão.",
+      );
     } finally {
       setIsDeleting(false);
     }

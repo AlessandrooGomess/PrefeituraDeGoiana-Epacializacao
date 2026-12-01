@@ -9,6 +9,13 @@ export interface AuthenticatedUser {
   secretariaId: string | null;
 }
 
+import {
+  isReadOnlyViewerEmail,
+  READ_ONLY_VIEWER_MESSAGE,
+} from "@/lib/auth/viewer";
+
+export { isReadOnlyViewerEmail, READ_ONLY_VIEWER_MESSAGE };
+
 export async function requireUser(
   allowedRoles?: readonly Role[],
 ): Promise<
@@ -27,6 +34,15 @@ export async function requireUser(
     };
   }
 
+  if (isReadOnlyViewerEmail(sessionUser.email)) {
+    return {
+      response: NextResponse.json(
+        { message: READ_ONLY_VIEWER_MESSAGE },
+        { status: 403 },
+      ),
+    };
+  }
+
   if (allowedRoles && !allowedRoles.includes(sessionUser.role)) {
     return {
       response: NextResponse.json(
@@ -40,6 +56,7 @@ export async function requireUser(
     where: { id: sessionUser.id },
     select: {
       id: true,
+      email: true,
       role: true,
       secretariaId: true,
       ativo: true,
@@ -51,6 +68,15 @@ export async function requireUser(
       response: NextResponse.json(
         { message: "Autenticação necessária." },
         { status: 401 },
+      ),
+    };
+  }
+
+  if (isReadOnlyViewerEmail(usuario.email)) {
+    return {
+      response: NextResponse.json(
+        { message: READ_ONLY_VIEWER_MESSAGE },
+        { status: 403 },
       ),
     };
   }
@@ -94,4 +120,3 @@ export function canAccessSecretaria(
     user.secretariaId === secretariaId
   );
 }
-

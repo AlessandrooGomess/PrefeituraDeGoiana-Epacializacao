@@ -18,7 +18,12 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
-import { canAccessSecretaria, requireUser } from "./authorization";
+import {
+  canAccessSecretaria,
+  isReadOnlyViewerEmail,
+  READ_ONLY_VIEWER_MESSAGE,
+  requireUser,
+} from "./authorization";
 
 describe("requireUser", () => {
   beforeEach(() => {
@@ -133,6 +138,56 @@ describe("requireUser", () => {
     const result = await requireUser([Role.GESTAO]);
 
     expect(result.response?.status).toBe(403);
+  });
+
+  it("bloqueia escrita (403) para contas exclusivas de visualização na sessão", async () => {
+    mocks.auth.mockResolvedValue({
+      user: {
+        id: "demo-eng-1",
+        email: "demo.engenheiro@goiana.pe.gov.br",
+        role: Role.ENGENHEIRO,
+        secretariaId: "sec-1",
+      },
+    });
+
+    const result = await requireUser([Role.ENGENHEIRO]);
+    const payload = await result.response?.json();
+
+    expect(result.response?.status).toBe(403);
+    expect(payload?.message).toBe(READ_ONLY_VIEWER_MESSAGE);
+    expect(mocks.usuarioFindUnique).not.toHaveBeenCalled();
+  });
+
+  it("bloqueia escrita (403) caso o e-mail no banco seja de visualização", async () => {
+    mocks.auth.mockResolvedValue({
+      user: {
+        id: "demo-sec-1",
+        role: Role.ADM_SECRETARIA,
+        secretariaId: "sec-1",
+      },
+    });
+    mocks.usuarioFindUnique.mockResolvedValue({
+      id: "demo-sec-1",
+      email: "demo.secretaria@goiana.pe.gov.br",
+      role: Role.ADM_SECRETARIA,
+      secretariaId: "sec-1",
+      ativo: true,
+    });
+
+    const result = await requireUser([Role.ADM_SECRETARIA]);
+
+    expect(result.response?.status).toBe(403);
+  });
+});
+
+describe("isReadOnlyViewerEmail", () => {
+  it("identifica apenas e-mails reservados para visualização", () => {
+    expect(isReadOnlyViewerEmail("demo.prefeito@goiana.pe.gov.br")).toBe(true);
+    expect(isReadOnlyViewerEmail("DEMO.ENGENHEIRO@goiana.pe.gov.br")).toBe(true);
+    expect(isReadOnlyViewerEmail("visualizador.sec@goiana.pe.gov.br")).toBe(true);
+    expect(isReadOnlyViewerEmail("gestor.seduo@goiana.pe.gov.br")).toBe(false);
+    expect(isReadOnlyViewerEmail("admin@goiana.pe.gov.br")).toBe(false);
+    expect(isReadOnlyViewerEmail(null)).toBe(false);
   });
 });
 
