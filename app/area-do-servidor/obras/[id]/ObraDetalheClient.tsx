@@ -6,6 +6,7 @@ import {
   Building2,
   CalendarDays,
   ClipboardList,
+  Eye,
   ExternalLink,
   ImagePlus,
   MapPin,
@@ -186,15 +187,18 @@ export default function ObraDetalheClient({
   tiposObra,
   engenheiros,
   initialEditMode,
+  readOnly = false,
 }: {
   user: SidebarUser;
   obra: ObraDetail;
   tiposObra: Array<{ id: string; nome: string }>;
   engenheiros: Array<{ id: string; nome: string }>;
   initialEditMode: boolean;
+  readOnly?: boolean;
 }) {
   const router = useRouter();
-  const canEdit = user.role === "SUPER_ADMIN" || user.role === "ADM_SECRETARIA";
+  const canEdit =
+    !readOnly && (user.role === "SUPER_ADMIN" || user.role === "ADM_SECRETARIA");
   const [obra, setObra] = useState<ObraDetail>(initialObra);
   const [carregandoObra, setCarregandoObra] = useState(false);
   const [editing, setEditing] = useState(canEdit && initialEditMode);
@@ -424,7 +428,7 @@ export default function ObraDetalheClient({
                   Visão geral
                 </Link>
                 <Link className={styles.navItem} href="/area-do-servidor/nova-obra">
-                  Cadastrar obra
+                  {readOnly ? "Formulário de cadastro" : "Cadastrar obra"}
                 </Link>
               </>
             )}
@@ -433,6 +437,17 @@ export default function ObraDetalheClient({
         </aside>
 
         <main className={styles.main}>
+          {readOnly && (
+            <div
+              role="status"
+              className="mb-5 flex items-center gap-2.5 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-xs sm:text-sm font-medium text-blue-900"
+            >
+              <Eye size={17} className="shrink-0 text-blue-700" aria-hidden="true" />
+              <span>
+                <strong>Modo Somente Visualização:</strong> a edição de dados, etapas e fotos está desabilitada neste perfil de demonstração.
+              </span>
+            </div>
+          )}
           <div className={styles.pageHeading}>
             <div>
               <div className={styles.breadcrumb}>

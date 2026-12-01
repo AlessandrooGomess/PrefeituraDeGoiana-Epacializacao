@@ -9,6 +9,7 @@ import { prisma } from "@/lib/prisma";
 import styles from "./area-do-servidor.module.css";
 import DeleteObraButton from "./DeleteObraButton";
 import { getHomeByRole } from "@/lib/auth/role-routes";
+import { isReadOnlyViewerEmail } from "@/lib/auth/viewer";
 
 export default async function AreaDoServidor() {
   const session = await auth();
@@ -97,6 +98,7 @@ export default async function AreaDoServidor() {
     name: session.user.name ?? session.user.email ?? "Usuário",
     role: session.user.role,
   };
+  const isViewer = isReadOnlyViewerEmail(session.user.email);
 
   return (
     <div className={styles.shell}>
@@ -115,12 +117,23 @@ export default async function AreaDoServidor() {
               Visão geral
             </span>
             <Link className={styles.navItem} href="/area-do-servidor/nova-obra">
-              Cadastrar obra
+              {isViewer ? "Formulário de cadastro" : "Cadastrar obra"}
             </Link>
           </div>
           <SidebarSettingsFooter user={currentUser} />
         </aside>
         <main className={styles.main}>
+          {isViewer && (
+            <div
+              role="status"
+              className="mb-5 flex items-center gap-2.5 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-xs sm:text-sm font-medium text-blue-900"
+            >
+              <Eye size={17} className="shrink-0 text-blue-700" aria-hidden="true" />
+              <span>
+                <strong>Modo Somente Visualização:</strong> este acesso é exclusivo para demonstração. A criação, edição e exclusão de obras estão desabilitadas.
+              </span>
+            </div>
+          )}
           <div className={styles.pageHeading}>
             <div>
               <div className={styles.breadcrumb}>
@@ -128,16 +141,19 @@ export default async function AreaDoServidor() {
               </div>
               <h1 className={styles.pageTitle}>Obras e Projetos</h1>
               <p>
-                Acompanhe as obras sob sua responsabilidade e registre novos
-                projetos.
+                {isViewer
+                  ? "Consulte os indicadores e os detalhes das obras vinculadas a esta secretaria."
+                  : "Acompanhe as obras sob sua responsabilidade e registre novos projetos."}
               </p>
             </div>
-            <Link
-              className={styles.primaryButton}
-              href="/area-do-servidor/nova-obra"
-            >
-              Cadastrar obra
-            </Link>
+            {!isViewer && (
+              <Link
+                className={styles.primaryButton}
+                href="/area-do-servidor/nova-obra"
+              >
+                Cadastrar obra
+              </Link>
+            )}
           </div>
           <section className={styles.metrics} aria-label="Resumo das obras">
             <div className={styles.metric}>
@@ -183,15 +199,17 @@ export default async function AreaDoServidor() {
                       >
                         <Eye size={16} aria-hidden="true" />
                       </Link>
-                      <Link
-                        className={styles.workAction}
-                        href={`/area-do-servidor/obras/${obra.id}?modo=editar`}
-                        title="Editar obra"
-                        aria-label={`Editar ${obra.titulo}`}
-                      >
-                        <Pencil size={15} aria-hidden="true" />
-                      </Link>
-                      {isSecretaria && (
+                      {!isViewer && (
+                        <Link
+                          className={styles.workAction}
+                          href={`/area-do-servidor/obras/${obra.id}?modo=editar`}
+                          title="Editar obra"
+                          aria-label={`Editar ${obra.titulo}`}
+                        >
+                          <Pencil size={15} aria-hidden="true" />
+                        </Link>
+                      )}
+                      {isSecretaria && !isViewer && (
                         <DeleteObraButton obraId={obra.id} titulo={obra.titulo} />
                       )}
                     </div>

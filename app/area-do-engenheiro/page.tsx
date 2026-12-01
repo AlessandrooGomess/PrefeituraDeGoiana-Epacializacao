@@ -1,7 +1,9 @@
 import { Role } from "@prisma/client";
 import { redirect } from "next/navigation";
+import { Eye } from "lucide-react";
 import { auth } from "@/auth";
 import { getHomeByRole } from "@/lib/auth/role-routes";
+import { isReadOnlyViewerEmail } from "@/lib/auth/viewer";
 import { prisma } from "@/lib/prisma";
 import { filtroObrasAreaEngenheiro } from "@/lib/obras/filtro-area-engenheiro";
 import { EngenheiroShell } from "@/components/area-engenheiro/EngenheiroShell";
@@ -48,11 +50,14 @@ export default async function AreaDoEngenheiro() {
     }))
   );
 
+  const isViewer = isReadOnlyViewerEmail(session.user.email);
   const primeiroNome = session.user.name?.trim().split(/\s+/)[0];
   const isEngenheiro = session.user.role === Role.ENGENHEIRO;
-  const descricaoLista = isEngenheiro
-    ? `Você é responsável por ${obras.length} ${obras.length === 1 ? "obra" : "obras"}:`
-    : `${obras.length} ${obras.length === 1 ? "obra disponível" : "obras disponíveis"} para registro:`;
+  const descricaoLista = isViewer
+    ? `${obras.length} ${obras.length === 1 ? "obra disponível" : "obras disponíveis"} para consulta em modo visualização:`
+    : isEngenheiro
+      ? `Você é responsável por ${obras.length} ${obras.length === 1 ? "obra" : "obras"}:`
+      : `${obras.length} ${obras.length === 1 ? "obra disponível" : "obras disponíveis"} para registro:`;
 
   const currentUser = {
     name: session.user.name ?? session.user.email ?? "Engenheiro",
@@ -62,9 +67,23 @@ export default async function AreaDoEngenheiro() {
 
   return (
     <EngenheiroShell titulo="Área do Engenheiro" user={currentUser}>
+      {isViewer && (
+        <div
+          role="status"
+          className="flex items-center gap-2.5 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-xs md:text-sm font-medium text-blue-900"
+        >
+          <Eye className="h-4.5 w-4.5 shrink-0 text-blue-700" aria-hidden="true" />
+          <span>
+            <strong>Modo Somente Visualização:</strong> você pode abrir cada obra e consultar o checklist de etapas, mas as alterações estão desabilitadas neste perfil.
+          </span>
+        </div>
+      )}
+
       <div className="space-y-0.5 md:space-y-1">
         <h2 className="text-xl md:text-2xl font-extrabold tracking-tight text-slate-900">
-          Olá{primeiroNome ? `, ${primeiroNome}` : ""}! Veio fazer o registro do dia?
+          {isViewer
+            ? "Painel de Vistoria do Engenheiro"
+            : `Olá${primeiroNome ? `, ${primeiroNome}` : ""}! Veio fazer o registro do dia?`}
         </h2>
         <p className="text-xs md:text-sm text-slate-500">
           {obras.length > 0 ? descricaoLista : "Escolha uma obra para iniciar a vistoria."}
@@ -75,7 +94,7 @@ export default async function AreaDoEngenheiro() {
         <ul className="grid gap-3 md:gap-4 md:grid-cols-2 xl:grid-cols-3">
           {obras.map((obra) => (
             <li key={obra.id} className="grid">
-              <ObraResponsavelCard obra={obra} />
+              <ObraResponsavelCard obra={obra} somenteVisualizacao={isViewer} />
             </li>
           ))}
         </ul>
