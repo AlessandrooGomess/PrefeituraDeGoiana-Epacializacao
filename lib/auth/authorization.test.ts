@@ -24,6 +24,7 @@ import {
   READ_ONLY_VIEWER_MESSAGE,
   requireUser,
 } from "./authorization";
+import { parseViewerProfileKey } from "./viewer";
 
 describe("requireUser", () => {
   beforeEach(() => {
@@ -188,6 +189,19 @@ describe("isReadOnlyViewerEmail", () => {
     expect(isReadOnlyViewerEmail("gestor.seduo@goiana.pe.gov.br")).toBe(false);
     expect(isReadOnlyViewerEmail("admin@goiana.pe.gov.br")).toBe(false);
     expect(isReadOnlyViewerEmail(null)).toBe(false);
+  });
+});
+
+describe("parseViewerProfileKey", () => {
+  it("aceita exclusivamente os 3 perfis de visualização e rejeita admin ou valores arbitrários", () => {
+    expect(parseViewerProfileKey("prefeito")).toBe("prefeito");
+    expect(parseViewerProfileKey("SECRETARIA")).toBe("secretaria");
+    expect(parseViewerProfileKey(" engenheiro ")).toBe("engenheiro");
+    expect(parseViewerProfileKey("admin")).toBeNull();
+    expect(parseViewerProfileKey("super_admin")).toBeNull();
+    expect(parseViewerProfileKey("admin@goiana.pe.gov.br")).toBeNull();
+    expect(parseViewerProfileKey("")).toBeNull();
+    expect(parseViewerProfileKey(null)).toBeNull();
   });
 });
 
