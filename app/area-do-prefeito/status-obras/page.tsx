@@ -5,7 +5,9 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import Sidebar from "@/components/sidebar/Sidebar";
 import SidebarSettingsFooter from "@/components/sidebar/SidebarSettingsFooter";
+import { ViewerModeBanner } from "@/components/portal/ViewerModeBanner";
 import { getHomeByRole } from "@/lib/auth/role-routes";
+import { isReadOnlyViewerEmail } from "@/lib/auth/viewer";
 import { prisma } from "@/lib/prisma";
 import styles from "@/app/area-do-servidor/prefeito-dashboard.module.css";
 import StatusObrasFiltros from "./StatusObrasFiltros";
@@ -200,6 +202,12 @@ export default async function StatusObrasPage({
         </aside>
 
         <main className={styles.dashboard}>
+          {isReadOnlyViewerEmail(session.user.email) && (
+            <ViewerModeBanner
+              description="você está consultando o Status de Obras em modo de demonstração."
+              className="mb-4"
+            />
+          )}
           <header className={styles.heading}>
             <div>
               <p className={styles.eyebrow}>ACOMPANHAMENTO DA CARTEIRA</p>

@@ -6,7 +6,6 @@ import {
   Building2,
   CalendarDays,
   ClipboardList,
-  Eye,
   ExternalLink,
   ImagePlus,
   MapPin,
@@ -21,6 +20,7 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import Sidebar, { type SidebarUser } from "@/components/sidebar/Sidebar";
 import SidebarSettingsFooter from "@/components/sidebar/SidebarSettingsFooter";
+import { ViewerModeBanner } from "@/components/portal/ViewerModeBanner";
 import { formatCurrencyBRL, parseCurrencyBRLToNumber } from "@/lib/utils/currency";
 import styles from "../../area-do-servidor.module.css";
 
@@ -438,15 +438,10 @@ export default function ObraDetalheClient({
 
         <main className={styles.main}>
           {readOnly && (
-            <div
-              role="status"
-              className="mb-5 flex items-center gap-2.5 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-xs sm:text-sm font-medium text-blue-900"
-            >
-              <Eye size={17} className="shrink-0 text-blue-700" aria-hidden="true" />
-              <span>
-                <strong>Modo Somente Visualização:</strong> a edição de dados, etapas e fotos está desabilitada neste perfil de demonstração.
-              </span>
-            </div>
+            <ViewerModeBanner
+              description="a edição de dados, etapas e fotos está desabilitada neste perfil de demonstração."
+              className="mb-5"
+            />
           )}
           <div className={styles.pageHeading}>
             <div>

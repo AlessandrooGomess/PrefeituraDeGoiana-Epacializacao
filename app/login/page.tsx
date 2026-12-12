@@ -16,6 +16,22 @@ export default function LoginPage() {
   const [rememberMe, setRememberMe] = useState(false);
 
   useEffect(() => {
+    // Redireciona atalhos /login?demo=... para a página dedicada /demo
+    const demoParam = new URLSearchParams(window.location.search).get("demo");
+    if (demoParam) {
+      const normalized = demoParam.trim().toLowerCase();
+      if (
+        normalized === "prefeito" ||
+        normalized === "secretaria" ||
+        normalized === "engenheiro"
+      ) {
+        router.replace(`/demo?perfil=${encodeURIComponent(normalized)}`);
+        return;
+      }
+      router.replace("/demo");
+      return;
+    }
+
     // Hidrata o formulário a partir do localStorage; só é possível no cliente, após o mount.
     const savedEmail = localStorage.getItem("rememberedEmail");
     if (savedEmail) {
@@ -23,7 +39,7 @@ export default function LoginPage() {
       setEmail(savedEmail);
       setRememberMe(true);
     }
-  }, []);
+  }, [router]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -231,6 +247,14 @@ export default function LoginPage() {
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               Voltar ao mapa
+            </Link>
+
+            <Link
+              href="/demo"
+              className="mt-1 inline-flex w-full items-center justify-center gap-2 rounded-[5px] border border-blue-200 bg-blue-50/70 py-2.5 text-[13px] font-semibold text-[#1170D6] transition-colors hover:border-[#1170D6] hover:bg-blue-100/70 focus:outline-none focus:ring-2 focus:ring-[#1170D6] focus:ring-offset-2"
+            >
+              <Eye className="h-4 w-4" aria-hidden="true" />
+              Acesso rápido de demonstração (somente visualização)
             </Link>
           </form>
         </div>

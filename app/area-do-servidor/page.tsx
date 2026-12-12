@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import Sidebar from "@/components/sidebar/Sidebar";
 import SidebarSettingsFooter from "@/components/sidebar/SidebarSettingsFooter";
+import { ViewerModeBanner } from "@/components/portal/ViewerModeBanner";
 import { prisma } from "@/lib/prisma";
 import styles from "./area-do-servidor.module.css";
 import DeleteObraButton from "./DeleteObraButton";
@@ -124,15 +125,10 @@ export default async function AreaDoServidor() {
         </aside>
         <main className={styles.main}>
           {isViewer && (
-            <div
-              role="status"
-              className="mb-5 flex items-center gap-2.5 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-xs sm:text-sm font-medium text-blue-900"
-            >
-              <Eye size={17} className="shrink-0 text-blue-700" aria-hidden="true" />
-              <span>
-                <strong>Modo Somente Visualização:</strong> este acesso é exclusivo para demonstração. A criação, edição e exclusão de obras estão desabilitadas.
-              </span>
-            </div>
+            <ViewerModeBanner
+              description="este acesso é exclusivo para demonstração. A criação, edição e exclusão de obras estão desabilitadas."
+              className="mb-5"
+            />
           )}
           <div className={styles.pageHeading}>
             <div>
