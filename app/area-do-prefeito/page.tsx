@@ -2,6 +2,7 @@ import { Role } from "@prisma/client";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { getHomeByRole } from "@/lib/auth/role-routes";
+import { isReadOnlyViewerEmail } from "@/lib/auth/viewer";
 import PrefeitoDashboard from "@/app/area-do-servidor/PrefeitoDashboard";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +29,7 @@ export default async function AreaDoPrefeitoPage(props: {
       role={session.user.role}
       filtroSecretaria={searchParams?.secretaria}
       filtroEixo={searchParams?.eixo}
+      isViewer={isReadOnlyViewerEmail(session.user.email)}
     />
   );
 }

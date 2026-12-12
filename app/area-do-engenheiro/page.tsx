@@ -1,7 +1,7 @@
 import { Role } from "@prisma/client";
 import { redirect } from "next/navigation";
-import { Eye } from "lucide-react";
 import { auth } from "@/auth";
+import { ViewerModeBanner } from "@/components/portal/ViewerModeBanner";
 import { getHomeByRole } from "@/lib/auth/role-routes";
 import { isReadOnlyViewerEmail } from "@/lib/auth/viewer";
 import { prisma } from "@/lib/prisma";
@@ -68,15 +68,7 @@ export default async function AreaDoEngenheiro() {
   return (
     <EngenheiroShell titulo="Área do Engenheiro" user={currentUser}>
       {isViewer && (
-        <div
-          role="status"
-          className="flex items-center gap-2.5 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-xs md:text-sm font-medium text-blue-900"
-        >
-          <Eye className="h-4.5 w-4.5 shrink-0 text-blue-700" aria-hidden="true" />
-          <span>
-            <strong>Modo Somente Visualização:</strong> você pode abrir cada obra e consultar o checklist de etapas, mas as alterações estão desabilitadas neste perfil.
-          </span>
-        </div>
+        <ViewerModeBanner description="você pode abrir cada obra e consultar o checklist de etapas, mas as alterações estão desabilitadas neste perfil." />
       )}
 
       <div className="space-y-0.5 md:space-y-1">

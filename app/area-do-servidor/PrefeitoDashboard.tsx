@@ -15,6 +15,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import Sidebar from "@/components/sidebar/Sidebar";
 import SidebarSettingsFooter from "@/components/sidebar/SidebarSettingsFooter";
+import { ViewerModeBanner } from "@/components/portal/ViewerModeBanner";
 import PrefeitoFiltros from "./PrefeitoFiltros";
 import InvestimentoPainel, { type ObraInvestimentoItem } from "./InvestimentoPainel";
 import styles from "./prefeito-dashboard.module.css";
@@ -169,6 +170,7 @@ interface PrefeitoDashboardProps {
   role: string;
   filtroSecretaria?: string;
   filtroEixo?: string;
+  isViewer?: boolean;
 }
 
 export default async function PrefeitoDashboard({
@@ -176,6 +178,7 @@ export default async function PrefeitoDashboard({
   role,
   filtroSecretaria,
   filtroEixo,
+  isViewer = false,
 }: PrefeitoDashboardProps) {
   const now = new Date();
   const nextAlertLimit = new Date(now.getTime() + ALERTA_PRAZO_DIAS * DAY_MS);
@@ -439,6 +442,12 @@ export default async function PrefeitoDashboard({
         </aside>
 
         <main className={styles.dashboard}>
+          {isViewer && (
+            <ViewerModeBanner
+              description="você está explorando o Painel Executivo do Prefeito em modo de demonstração."
+              className="mb-4"
+            />
+          )}
           <header className={styles.heading}>
             <div>
               <p className={styles.eyebrow}>

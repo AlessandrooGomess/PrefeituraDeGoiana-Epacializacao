@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { CheckCircle2, AlertCircle, Eye } from "lucide-react";
+import { CheckCircle2, AlertCircle } from "lucide-react";
+import { ViewerModeBanner } from "@/components/portal/ViewerModeBanner";
 import { ObraInfoCard, ObraItemResumo } from "./ObraInfoCard";
 import { EvolucaoFisicaCard, EtapaReal } from "./EvolucaoFisicaCard";
 import { RegistroFotograficoCard, FotoItem } from "./RegistroFotograficoCard";
@@ -256,15 +257,7 @@ export function RegistroCampoForm({
   return (
     <div className="space-y-3.5 md:space-y-5">
       {somenteVisualizacao && (
-        <div
-          role="status"
-          className="flex items-center gap-2.5 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-xs md:text-sm font-medium text-blue-900"
-        >
-          <Eye className="h-4.5 w-4.5 shrink-0 text-blue-700" aria-hidden="true" />
-          <span>
-            <strong>Modo Somente Visualização:</strong> você pode alternar entre as obras acima e inspecionar o progresso das etapas, mas o envio de medições, fotos e intercorrências está desabilitado neste perfil.
-          </span>
-        </div>
+        <ViewerModeBanner description="você pode alternar entre as obras abaixo e inspecionar o progresso das etapas, mas o envio de medições, fotos e intercorrências está desabilitado." />
       )}
 
       {mensagemSucesso && (
